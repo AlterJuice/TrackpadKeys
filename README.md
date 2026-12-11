@@ -2,6 +2,10 @@
 
 English · [Українська](README.uk.md)
 
+<p align="center"><img src="docs/demo.gif" width="600" alt="Swipe typing on a Magic Trackpad: the hand on the trackpad above, the screen below"></p>
+
+<p align="center"><i>Swiping "hello how is it going" on a bare trackpad. Top: the hand, bottom: the on-screen hint and Notepad.</i></p>
+
 Turns an Apple Magic Trackpad into a keyboard on Windows. The keyboard lives right on the trackpad surface, and its template can be printed at 1:1 scale as a sticker or an overlay.
 
 - **light one-finger tap**: the letter under the finger;
