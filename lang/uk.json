@@ -1,0 +1,33 @@
+// TrackpadKeys: https://github.com/AlterJuice/TrackpadKeys
+// Copyright (c) 2026 AlterJuice. Created 2026-12-11.
+// SPDX-License-Identifier: MIT
+// TrackpadKeys: Ukrainian interface. Copy this file (e.g. to de.json) to add another language.
+// Keys that are missing here are shown in English.
+{
+  "language.name": "Українська",
+  "menu.profile": "Профіль",
+  "menu.keyboard": "Клавіатура",
+  "menu.openLayouts": "Відкрити папку з клавіатурами",
+  "menu.print": "Шаблон для друку 1:1",
+  "menu.autocorrect": "Виправлення слів",
+  "menu.swipe": "Свайп-введення",
+  "menu.noWordList": " (немає словника)",
+  "menu.pause": "Пауза",
+  "menu.hint": "Підказка на екрані",
+  "hint.always": "Завжди",
+  "hint.timeout": "Ховати після дотику",
+  "hint.off": "Вимкнена",
+  "menu.language": "Мова",
+  "menu.openSettings": "Відкрити налаштування",
+  "menu.reload": "Перезавантажити налаштування",
+  "menu.record": "Записувати тапи (для аналізу)",
+  "menu.invert": "Перевернути верх/низ",
+  "menu.debug": "Налагодження (координати)",
+  "menu.exit": "Вихід",
+  "msg.noInput": "Не вдалося підключитися до трекпада.",
+  "msg.welcome": "Легкий тап — буква, натискання з клацанням — клік мишки. Меню — правою кнопкою по значку.",
+  "overlay.hint": "трекпад у масштабі · тап — буква · натискання — клік",
+  "overlay.swipe": "свайп: ",
+  "print.note": "Друкуйте в масштабі <b>100%</b> (вимкніть «Вмістити на сторінку»), потім перевірте лінійку 50 мм. Пунктир — контур трекпада, по ньому вирізати.",
+  "print.ruler": "50 мм — перевірте лінійкою"
+}

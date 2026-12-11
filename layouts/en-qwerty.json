@@ -1,0 +1,19 @@
+// TrackpadKeys: https://github.com/AlterJuice/TrackpadKeys
+// Copyright (c) 2026 AlterJuice. Created 2026-12-11.
+// SPDX-License-Identifier: MIT
+{
+  // English QWERTY only.
+  "name": "English QWERTY",
+  "layers": [
+    {
+      "id": "EN",
+      "rows": [
+        "`/~ 1/! 2/@ 3/# 4/$ 5/% 6/^ 7/& 8/* 9/( 0/) -/_ =/+ {back:1.5}",
+        "q w e r t y u i o p [/{ ]/} \\/|",
+        "a s d f g h j k l ;/: '/\" {enter:1.75}",
+        "{shift:1.5} z x c v b n m ,/< ./> //? {shift:1.5}",
+        "- {space:7} ? !"
+      ]
+    }
+  ]
+}

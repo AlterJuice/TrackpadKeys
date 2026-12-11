@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>TrackpadKeys</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="uk_words.txt" Condition="Exists('uk_words.txt')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="layouts\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
