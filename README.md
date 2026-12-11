@@ -2,7 +2,9 @@
 
 English · [Українська](README.uk.md)
 
-<p align="center"><img src="docs/demo.gif" width="600" alt="Swipe typing on a Magic Trackpad: the hand on the trackpad above, the screen below"></p>
+<video src="https://github.com/user-attachments/assets/cd46654e-0f15-4994-aa4c-d1c865340116">
+  Swipe typing on a Magic Trackpad: the hand on the trackpad above, the screen below
+</video>
 
 <p align="center"><i>Swiping "hello how is it going" on a bare trackpad. Top: the hand, bottom: the on-screen hint and Notepad.</i></p>
 
