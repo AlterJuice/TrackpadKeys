@@ -57,9 +57,15 @@ The trackpad's active area is set in `settings.json` (`padWidthMm`, `padHeightMm
 
 The interface is in English. Other languages are files in the `lang` folder (menu → Language). Ukrainian is included (`lang/uk.json`). To add a language, copy that file, translate the values and keep the keys.
 
-## Word list (optional)
+## Word lists (optional)
 
-Swipe typing and word correction need `uk_words.txt` next to the `.exe` (one `word<TAB>frequency` per line, Ukrainian for now). It is not part of this repository: build one from a source whose license allows it.
+Swipe typing and word correction need a word-frequency list for the language of the current keyboard layer (`"dict": "en"` in the layout file means `words/en.txt`). The lists are not part of this repository. Download them with:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\get-wordlists.ps1 en uk
+```
+
+They come from [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0). Any list with one `word frequency` per line works.
 
 ## License
 

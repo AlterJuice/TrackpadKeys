@@ -92,6 +92,13 @@ internal sealed class OverlayForm : Form
         Invalidate();
     }
 
+    /// <summary>A one-line message in the hint's title line (until the next swipe).</summary>
+    public void ShowMessage(Engine e, string text)
+    {
+        _engine = e; _swipeText = text;
+        Invalidate();
+    }
+
     public void Flash(Key k)
     {
         _flash = k;

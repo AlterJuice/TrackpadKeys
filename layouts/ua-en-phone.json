@@ -17,6 +17,7 @@
     },
     {
       "id": "EN",
+      "dict": "en",
       "rows": [
         "q w e r t y u i o p",
         "{gap:0.5} a s d f g h j k l {gap:0.5}",

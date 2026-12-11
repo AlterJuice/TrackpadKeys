@@ -40,6 +40,7 @@ internal static class Strings
         ["msg.welcome"] = "Light tap: a letter. Press until it clicks: a mouse click. Right-click this icon for the menu.",
         ["overlay.hint"] = "trackpad to scale · tap: letter · press: click",
         ["overlay.swipe"] = "swipe: ",
+        ["overlay.noWords"] = "swipe needs a word list: words\\{0}.txt",
         ["print.note"] = "Print at <b>100%</b> scale (turn off “fit to page”), then check the 50 mm ruler. " +
                          "The dashed line is the trackpad outline: cut along it.",
         ["print.ruler"] = "50 mm: check with a ruler",

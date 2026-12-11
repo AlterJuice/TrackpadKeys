@@ -17,7 +17,7 @@ internal sealed class LayerDef
 {
     public string Id { get; set; } = "";
     public bool Cycle { get; set; } = true;   // reached with the {lang} key; false for e.g. a symbols layer
-    public string? Dict { get; set; }         // "uk": the Ukrainian word list (if present) helps on this layer
+    public string? Dict { get; set; }         // e.g. "uk": words/uk.txt (if present) helps on this layer
     public string[] Rows { get; set; } = [];
 }
 
@@ -143,8 +143,12 @@ internal sealed class Layout
     /// <summary>What pressing this Char key would type right now (respecting Shift).</summary>
     public string TypedText(Key k) => Typed(k);
 
-    /// <summary>True when the current layer uses the Ukrainian word list (language help, swipe typing).</summary>
-    public bool IsUkrainianLetters => _layers.Length > 0 && Current.Dict == "uk";
+    /// <summary>Word list of the current layer ("uk", "en", ...) for language help and swipe typing, or null.</summary>
+    public string? Dict => _layers.Length > 0 ? Current.Dict : null;
+
+    /// <summary>Every word list any keyboard file asks for.</summary>
+    public static IEnumerable<string> AllDicts() =>
+        LoadAll().Values.SelectMany(d => d.Layers).Select(l => l.Dict).OfType<string>().Distinct();
 
     public string LabelOf(Key k) => k.Action switch
     {

@@ -46,12 +46,20 @@ internal static class Program
         settings.ActiveProfile = a[1];
         settings.HintMode = "off";
         using var overlay = new OverlayForm();
-        var engine = new Engine(overlay, settings) { Model = LanguageModel.TryLoad() };
+        var engine = new Engine(overlay, settings);
+        foreach (var lang in Layout.AllDicts())
+            if (LanguageModel.TryLoad(lang) is { } m) engine.Models[lang] = m;
         float noise = float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
         var c = engine.Centres;
         var rnd = new Random(1);
         float G() => (float)(Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble()));
-        string text = "завтра я хочу прокинутися рано і поснідати на балконі поки сонце ще не дуже гаряче " +
+        bool en = a.Length > 4 && a[4] == "en";
+        if (en) engine.Layout.Press(new Key("", KeyAction.Lang)); // switch to the next language layer
+        c = engine.Centres;
+        string text = en
+            ? "tomorrow i want to wake up early and have breakfast on the balcony while the sun is not too hot " +
+              "the cat was sitting on the window and watching the snow fall hello what are you doing tonight"
+            : "завтра я хочу прокинутися рано і поснідати на балконі поки сонце ще не дуже гаряче " +
                       "кіт сидів на підвіконні і дивився як за вікном падає сніг привіт що робиш сьогодні ввечері";
         var sb = new System.Text.StringBuilder();
         int ok = 0, top4 = 0, n = 0;
@@ -81,7 +89,9 @@ internal static class Program
         settings.HintMode = "off";
         settings.Autocorrect = !(a.Length > 6 && a[6] == "nolang");
         using var overlay = new OverlayForm();
-        var engine = new Engine(overlay, settings) { Model = LanguageModel.TryLoad() };
+        var engine = new Engine(overlay, settings);
+        foreach (var lang in Layout.AllDicts())
+            if (LanguageModel.TryLoad(lang) is { } m) engine.Models[lang] = m;
         Native.Capture = new System.Text.StringBuilder();
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         foreach (var line in File.ReadLines(a[1]).Skip(1))
@@ -112,9 +122,10 @@ internal sealed class TrayApp : ApplicationContext
         _hook = new MouseHook(_engine, _input);
 
         var ui = SynchronizationContext.Current;
-        Task.Run(LanguageModel.TryLoad).ContinueWith(t => ui?.Post(_ =>
+        Task.Run(() => Layout.AllDicts().Select(l => (l, m: LanguageModel.TryLoad(l))).Where(x => x.m != null).ToList())
+            .ContinueWith(t => ui?.Post(_ =>
         {
-            _engine.Model = t.Result;
+            foreach (var (l, m) in t.Result) _engine.Models[l] = m!;
             BuildMenu();
         }, null));
 
@@ -174,7 +185,7 @@ internal sealed class TrayApp : ApplicationContext
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file) { UseShellExecute = true });
         });
 
-        string noWords = _engine.Model == null ? T("menu.noWordList") : "";
+        string noWords = _engine.Models.Count == 0 ? T("menu.noWordList") : "";
         var autocorrect = Toggle("menu.autocorrect", s.Autocorrect, v => { s.Autocorrect = v; s.Save(); });
         var swipe = Toggle("menu.swipe", s.SwipeTyping, v => { s.SwipeTyping = v; s.Save(); });
         autocorrect.Text += noWords;

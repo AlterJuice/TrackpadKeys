@@ -138,18 +138,23 @@ internal sealed class Engine
                 _lastKeyTapEnd = now; // no stray click after the gesture
                 DoSwipe();
             }
+            else if (Settings.SwipeTyping && Layout.Dict != null && Model == null && _kbStart && _maxFingers == 1 &&
+                     !_button && _maxDisp >= SwipeMinMm && (Debug || HintOn))
+                _overlay.ShowMessage(this, string.Format(Strings.T("overlay.noWords"), Layout.Dict)); // say why nothing was typed
             else if (_button) ResetText(); // a real click probably moved the text cursor
             _overlay.HideSoon();
         }
     }
 
     // ---- language help: letter weighting while typing, word correction after space ----
-    public LanguageModel? Model { get; set; }
+    /// <summary>Loaded word lists by language id ("uk", "en", ...); a layer picks one with "dict".</summary>
+    public Dictionary<string, LanguageModel> Models { get; } = new();
+    public LanguageModel? Model => Layout.Dict is { } d && Models.TryGetValue(d, out var m) ? m : null;
     private string _history = "";                                   // recent text we typed (lower-case)
     private readonly List<(float x, float y, string text)> _word = new(); // taps of the current word
     private (string typed, string corrected)? _lastCorrection;
 
-    private bool LanguageOn => Settings.Autocorrect && Model != null && Layout.IsUkrainianLetters;
+    private bool LanguageOn => Settings.Autocorrect && Model != null;
 
     /// <summary>Every key of the current layout with its centre and size in pad millimetres.</summary>
     private IEnumerable<(Key key, float x, float y, float w, float h)> KeyBoxesMm()
@@ -342,7 +347,7 @@ internal sealed class Engine
     public IReadOnlyList<(float x, float y)> SwipePath => _path; // pad mm, for the overlay trail
     private string? _lastSwipe;                                  // text the last swipe inserted (word + space)
 
-    private bool SwipeOn => Settings.SwipeTyping && Model != null && Layout.IsUkrainianLetters;
+    private bool SwipeOn => Settings.SwipeTyping && Model != null;
     private bool SwipeCandidate => SwipeOn && _inGesture && _kbStart && _maxFingers == 1 && !_button;
     private bool IsSwipe => SwipeOn && _kbStart && _maxFingers == 1 && !_button && _maxDisp >= SwipeMinMm && _path.Count >= 2;
 
@@ -372,9 +377,11 @@ internal sealed class Engine
         if (!RecordTaps) return;
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         string file = Path.Combine(AppContext.BaseDirectory, "swipes.csv");
-        if (!File.Exists(file)) File.WriteAllText(file, "time,profile,words,path\n");
-        File.AppendAllText(file, string.Format(inv, "{0:HH:mm:ss.fff},{1},{2},{3}\n", DateTime.Now, Settings.ActiveProfile,
+        // time = finger lifted, start = finger down (both local time)
+        if (!File.Exists(file)) File.WriteAllText(file, "time,profile,words,path,start\n");
+        File.AppendAllText(file, string.Format(inv, "{0:HH:mm:ss.fff},{1},{2},{3},{4:HH:mm:ss.fff}\n", DateTime.Now, Settings.ActiveProfile,
             string.Join(" ", found.Select(f => f.word)),
-            string.Join(" ", _path.Select(p => string.Format(inv, "{0:0.0};{1:0.0}", p.x, p.y)))));
+            string.Join(" ", _path.Select(p => string.Format(inv, "{0:0.0};{1:0.0}", p.x, p.y))),
+            _start.ToLocalTime()));
     }
 }

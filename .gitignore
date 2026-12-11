@@ -9,4 +9,5 @@ swipes*.csv
 print-*.html
 print-path.txt
 uk_words.txt
+words/*.txt
 *.dic

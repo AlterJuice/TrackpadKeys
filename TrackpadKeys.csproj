@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="uk_words.txt" Condition="Exists('uk_words.txt')" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="words\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="layouts\*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="lang\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -5,33 +5,59 @@
 namespace TrackpadKeys;
 
 /// <summary>
-/// Ukrainian language knowledge from a word-frequency list (uk_words.txt: word TAB frequency-per-million):
+/// Knowledge of one language from a word-frequency list, words/&lt;lang&gt;.txt
+/// (one "word frequency" per line, separated by a tab or a space; counts or per-million both work):
 ///  - a character 4-gram model: how likely each next letter is after the last few letters;
-///  - a word list for whole-word correction after space.
+///  - a word list for whole-word correction after space and for swipe typing.
 /// </summary>
 internal sealed class LanguageModel
 {
     private const int Order = 4; // context of up to 3 previous characters
-    private const string Alphabet = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя' ";
 
     private readonly Dictionary<string, (Dictionary<char, float> next, float total)> _ctx = new();
     private readonly Dictionary<int, List<(string word, float logF)>> _byLen = new();
     private readonly Dictionary<string, float> _logF = new();
+    private int _alphabetSize = 36;
 
     public IEnumerable<(string word, float logF)> Words => _byLen.Values.SelectMany(l => l);
 
-    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "uk_words.txt");
+    public static string Folder => Path.Combine(AppContext.BaseDirectory, "words");
 
-    public static LanguageModel? TryLoad()
+    public static string? FileFor(string lang)
     {
-        if (!File.Exists(FilePath)) return null;
-        var m = new LanguageModel();
-        foreach (var line in File.ReadLines(FilePath))
+        var f = Path.Combine(Folder, lang + ".txt");
+        if (File.Exists(f)) return f;
+        var legacy = Path.Combine(AppContext.BaseDirectory, lang + "_words.txt"); // older name: uk_words.txt
+        return File.Exists(legacy) ? legacy : null;
+    }
+
+    /// <summary>Loads words/&lt;lang&gt;.txt, or returns null if there is no such file.</summary>
+    public static LanguageModel? TryLoad(string lang)
+    {
+        var file = FileFor(lang);
+        if (file == null) return null;
+        var entries = new List<(string w, float f)>();
+        foreach (var raw in File.ReadLines(file))
         {
-            int tab = line.IndexOf('\t');
-            if (tab <= 0 || !float.TryParse(line.AsSpan(tab + 1), System.Globalization.NumberStyles.Float,
+            var line = raw.Trim();
+            int sep = line.LastIndexOfAny(new[] { '\t', ' ' });
+            if (sep <= 0 || !float.TryParse(line.AsSpan(sep + 1), System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture, out float f) || f <= 0) continue;
-            string w = line[..tab];
+            string w = line[..sep].Trim().ToLowerInvariant();
+            if (w.Length == 0 || !w.All(c => char.IsLetter(c) || c == '\'')) continue;
+            entries.Add((w, f));
+        }
+        if (entries.Count == 0) return null;
+
+        // raw counts -> per million, so frequencies mean the same in every list
+        float total = entries.Sum(e => e.f);
+        float scale = total > 2e6f ? 1e6f / total : 1f;
+
+        var m = new LanguageModel();
+        foreach (var (w, f0) in entries)
+        {
+            float f = f0 * scale;
+            if (m._logF.ContainsKey(w)) continue;
             float logF = MathF.Log(f);
             m._logF[w] = logF;
             if (!m._byLen.TryGetValue(w.Length, out var list)) m._byLen[w.Length] = list = new();
@@ -49,6 +75,7 @@ internal sealed class LanguageModel
                     m._ctx[c] = (e.next, e.total + wt);
                 }
         }
+        m._alphabetSize = Math.Max(2, m._ctx.TryGetValue("", out var root) ? root.next.Count : 36);
         return m;
     }
 
@@ -56,7 +83,7 @@ internal sealed class LanguageModel
     public float PChar(string history, char ch)
     {
         string h = new string(' ', Order - 1) + history;
-        float p = 1f / Alphabet.Length;
+        float p = 1f / _alphabetSize;
         for (int n = 0; n < Order; n++)
         {
             string c = h.Substring(h.Length - n, n);
