@@ -1,0 +1,60 @@
+# TrackpadKeys: https://github.com/AlterJuice/TrackpadKeys
+# Copyright (c) 2026 AlterJuice. Created 2026-12-11.
+# SPDX-License-Identifier: MIT
+#
+# Builds the release on GitHub from this repository's code whenever a version tag is pushed:
+#   git tag v0.1.0 && git push origin v0.1.0
+# The zip gets a build provenance attestation; verify a download with:
+#   gh attestation verify TrackpadKeys-v0.1.0-win-x64.zip --repo AlterJuice/TrackpadKeys
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write      # create the release
+  id-token: write      # sign the attestation
+  attestations: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build (single exe with .NET included)
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          dotnet publish TrackpadKeys.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$version -o publish
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $zip = "TrackpadKeys-$env:GITHUB_REF_NAME-win-x64.zip"
+          New-Item -ItemType Directory pkg | Out-Null
+          Copy-Item publish\TrackpadKeys.exe pkg\
+          Copy-Item -Recurse layouts, lang, tools pkg\
+          Copy-Item README.md, README.uk.md, LICENSE pkg\
+          Compress-Archive pkg\* $zip
+          "$((Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())  $zip" | Out-File -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: TrackpadKeys-*.zip
+
+      - name: Publish the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME "TrackpadKeys-$env:GITHUB_REF_NAME-win-x64.zip" SHA256SUMS.txt `
+            --title "TrackpadKeys $env:GITHUB_REF_NAME" --generate-notes

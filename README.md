@@ -16,6 +16,10 @@ Turns an Apple Magic Trackpad into a keyboard on Windows. The keyboard lives rig
 - **swipe over the keyboard**: a whole word (only with a word list, see below);
 - on-screen hint: the trackpad to scale, with the keys and your finger at their real positions.
 
+## Download
+
+Get the latest zip from [Releases](https://github.com/AlterJuice/TrackpadKeys/releases), unpack it anywhere and run `TrackpadKeys.exe` (.NET is included). Windows SmartScreen may warn because the exe is not code-signed: choose "More info → Run anyway". Every release is built on GitHub from this code; you can check a download with `gh attestation verify <zip> --repo AlterJuice/TrackpadKeys`.
+
 ## Requirements
 
 - Windows 10/11;
